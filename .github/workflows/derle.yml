@@ -1,0 +1,22 @@
+name: APK Derle
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.11.1'
+      - run: unzip -o guvercin.zip -d oyun
+      - run: gradle -p oyun assembleDebug
+      - run: cp oyun/app/build/outputs/apk/debug/app-debug.apk takla.apk
+      - run: gh release create "v${{ github.run_number }}" takla.apk --title "Takla ${{ github.run_number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
